@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "CadetCore",
+    "slug": "cadetcore",
+    "scheme": "cadetcore",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "in.gov.delhipolice.cadetcore"
+    },
+    "android": {
+      "package": "in.gov.delhipolice.cadetcore",
+      "adaptiveIcon": {
+        "backgroundColor": "#0B2E5C"
+      }
+    },
+    "plugins": ["expo-router", "expo-secure-store"],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "ragBaseUrl": "https://your-rag-endpoint.example.com"
+    }
+  }
+}

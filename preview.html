@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>CadetCore — Layout Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --dp-blue:#0B2E5C;
+    --dp-blue-dark:#071F3F;
+    --dp-blue-tint:#E7ECF4;
+    --dp-red:#C8102E;
+    --dp-red-tint:#FBE7EA;
+    --bg:#ffffff;
+    --surface:#F6F7FB;
+    --card:#ffffff;
+    --border:#E5E7EB;
+    --text:#0F172A;
+    --text-2:#475569;
+    --muted:#94A3B8;
+    --module-bns:#D8F1DE;
+    --module-bnss:#FBEAB0;
+    --module-bsa:#E5E7EB;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#f0f2f7;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--text)}
+  .page-header{padding:32px 24px 8px;text-align:center}
+  .page-header h1{margin:0;font-size:28px;letter-spacing:-0.5px}
+  .page-header p{margin:6px 0 0;color:var(--text-2);font-size:15px}
+  .stage{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:28px;padding:24px;max-width:1600px;margin:0 auto}
+  .phone{background:#111;border-radius:44px;padding:14px;box-shadow:0 30px 60px rgba(11,46,92,.15),0 4px 12px rgba(0,0,0,.08)}
+  .phone-inner{background:var(--bg);border-radius:32px;overflow:hidden;height:760px;position:relative;display:flex;flex-direction:column}
+  .notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:110px;height:26px;background:#111;border-radius:0 0 18px 18px;z-index:10}
+  .screen-label{text-align:center;padding:10px 0 0;font-weight:600;color:var(--text-2);font-size:13px;letter-spacing:0.4px;text-transform:uppercase}
+  .screen{flex:1;overflow:auto;padding:44px 20px 20px}
+  .screen.no-tabs{padding-bottom:20px}
+  .screen.has-tabs{padding-bottom:84px}
+  .tabs{position:absolute;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);height:76px;display:flex;align-items:flex-start;padding-top:8px;padding-bottom:16px}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);font-size:11px;font-weight:600}
+  .tab.active{color:var(--dp-blue)}
+  .tab svg{width:22px;height:22px}
+
+  /* Shared */
+  .h1{font-size:28px;font-weight:800;letter-spacing:-0.5px;margin:0}
+  .h2{font-size:22px;font-weight:800;margin:0}
+  .h3{font-size:17px;font-weight:700;margin:0}
+  .sub{color:var(--text-2);font-size:14px;margin:4px 0 0}
+  .card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:14px}
+  .row{display:flex;align-items:center;gap:14px}
+  .btn{background:var(--dp-blue);color:#fff;border:0;border-radius:14px;padding:16px;text-align:center;font-weight:700;width:100%;font-size:15px;cursor:default;font-family:inherit}
+  .btn.red{background:transparent;border:1px solid var(--dp-red);color:var(--dp-red)}
+  .btn.dark{background:var(--dp-blue-dark)}
+  .input{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px 16px;font-size:15px;color:var(--muted);display:block}
+  .label{font-size:11px;letter-spacing:0.6px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+  .field{margin-bottom:14px}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:var(--dp-red);color:#fff;font-size:11px;font-weight:700;letter-spacing:0.4px}
+  .chip svg{width:12px;height:12px}
+  .chip.blue-tint{background:var(--dp-blue-tint);color:var(--dp-blue)}
+  .badge{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;letter-spacing:0.4px;color:var(--dp-blue);flex-shrink:0}
+  .badge.bns{background:var(--module-bns)}
+  .badge.bnss{background:var(--module-bnss)}
+  .badge.bsa{background:var(--module-bsa)}
+  .badge.big{width:64px;height:64px;font-size:15px}
+  .meta{margin-top:8px;color:var(--muted);font-size:11px;font-weight:600;display:flex;align-items:center;gap:5px}
+  .meta svg{width:12px;height:12px}
+  .arrow{color:var(--muted)}
+  .arrow svg{width:20px;height:20px}
+  .stack{display:flex;flex-direction:column;gap:12px}
+
+  /* Sign In */
+  .signin-brand{display:flex;flex-direction:column;align-items:center;gap:10px;margin:12px 0 22px}
+  .logo{width:76px;height:76px;border-radius:16px;background:var(--dp-blue);display:flex;align-items:center;justify-content:center;color:#fff}
+  .logo svg{width:40px;height:40px}
+  .brand-title{font-size:26px;font-weight:800;letter-spacing:-0.5px}
+  .brand-sub{color:var(--text-2);font-size:14px}
+  .auth-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px}
+  .p{color:var(--text-2);font-size:14px;margin:2px 0 14px}
+  .foot-row{margin-top:14px;text-align:center;font-size:14px;color:var(--text-2)}
+  .link{color:var(--dp-blue);font-weight:700}
+
+  /* Home hero */
+  .hero{background:var(--dp-blue);border-radius:20px;padding:20px;color:#fff;min-height:170px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px}
+  .hero .h1{color:#fff}
+  .hero .meta{color:#C7D3E5}
+  .section-title{margin-top:22px}
+  .module-card{display:flex;align-items:center;gap:14px}
+  .module-title{font-size:16px;font-weight:700}
+  .module-desc{margin-top:2px;color:var(--text-2);font-size:13px}
+  .cta{background:var(--dp-blue-dark);border-radius:16px;padding:14px;color:#fff;display:flex;align-items:center;gap:14px;margin-top:16px}
+  .cta-spark{width:42px;height:42px;border-radius:12px;background:var(--dp-red);display:flex;align-items:center;justify-content:center}
+  .cta-spark svg{width:20px;height:20px;color:#fff}
+  .cta-title{font-weight:700;font-size:15px}
+  .cta-sub{color:#C7D3E5;font-size:13px;margin-top:2px}
+  .cta-arrow{color:#fff}
+
+  /* Module detail */
+  .search-box{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin:16px 0}
+  .search-box svg{width:16px;height:16px;color:var(--muted)}
+  .search-box span{color:var(--muted);font-size:15px}
+  .back{display:inline-flex;align-items:center;gap:4px;font-weight:500;font-size:15px;margin-bottom:10px}
+  .back svg{width:18px;height:18px}
+  .doc-icon{width:44px;height:44px;border-radius:12px;background:var(--dp-blue-tint);display:flex;align-items:center;justify-content:center}
+  .doc-icon svg{width:22px;height:22px;color:var(--dp-blue)}
+  .doc-title{font-size:15px;font-weight:700}
+  .doc-sub{margin-top:2px;color:var(--text-2);font-size:13px}
+  .chip-tag{display:inline-block;padding:3px 12px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:0.4px;color:var(--dp-blue);margin-bottom:6px}
+  .chip-tag.bns{background:var(--module-bns)}
+
+  /* Assistant */
+  .a-header{display:flex;align-items:center;padding:12px 0 14px;border-bottom:1px solid var(--border);gap:12px}
+  .a-header h2{font-size:22px;font-weight:800;margin:0}
+  .a-sub{font-size:13px;color:var(--text-2);margin-top:2px}
+  .new-btn{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:999px;border:1px solid var(--dp-blue);background:var(--dp-blue-tint);color:var(--dp-blue);font-weight:700;font-size:13px}
+  .new-btn svg{width:14px;height:14px}
+  .scope-row{display:flex;gap:8px;padding:12px 0;align-items:center}
+  .scope-chip{padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-size:11px;font-weight:700;letter-spacing:0.4px;color:var(--text-2)}
+  .scope-chip.active{background:var(--dp-blue);color:#fff;border-color:var(--dp-blue)}
+  .scope-hint{margin-left:6px;font-size:13px;color:var(--muted)}
+  .bubble-row{display:flex;margin:14px 0}
+  .bubble-user{margin-left:auto;background:var(--dp-blue);color:#fff;border-radius:16px;border-bottom-right-radius:4px;padding:12px 16px;font-size:15px;max-width:82%;line-height:1.4}
+  .bubble-ai{background:var(--surface);border:1px solid var(--border);border-radius:16px;border-bottom-left-radius:4px;padding:14px 16px;max-width:92%;font-size:15px;line-height:1.5}
+  .bubble-ai h4{margin:0 0 6px;font-size:16px;font-weight:800}
+  .bubble-ai h5{margin:8px 0 4px;font-size:14px;font-weight:700}
+  .bubble-ai ul{margin:4px 0 0;padding-left:18px}
+  .bubble-ai li{margin-bottom:2px}
+  .typing{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;color:var(--text-2)}
+  .typing .spinner{width:14px;height:14px;border:2px solid var(--dp-blue-tint);border-top-color:var(--dp-blue);border-radius:50%;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .input-bar{border-top:1px solid var(--border);padding:12px 0;display:flex;gap:8px;align-items:flex-end;margin-top:auto}
+  .input-bar .input{flex:1;margin:0;font-size:14px}
+  .send{width:44px;height:44px;border-radius:22px;background:var(--dp-blue);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .send svg{width:18px;height:18px}
+
+  /* Profile */
+  .profile-head{display:flex;flex-direction:column;align-items:center;gap:10px;margin:10px 0 20px}
+  .avatar{width:88px;height:88px;border-radius:44px;background:var(--dp-blue-tint);display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:800;color:var(--dp-blue)}
+  .p-name{font-size:26px;font-weight:800;letter-spacing:-0.5px}
+  .rank-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;background:var(--dp-blue-tint);color:var(--dp-blue);border-radius:999px;font-size:13px;font-weight:700}
+  .rank-pill svg{width:12px;height:12px}
+  .info-card{background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden}
+  .info-row{display:flex;gap:12px;padding:16px;align-items:center}
+  .info-row + .info-row{border-top:1px solid var(--border)}
+  .info-icon{width:40px;height:40px;border-radius:12px;background:var(--dp-blue-tint);display:flex;align-items:center;justify-content:center;color:var(--dp-blue)}
+  .info-icon svg{width:18px;height:18px}
+  .info-label{font-size:11px;font-weight:700;letter-spacing:0.6px;color:var(--text-2)}
+  .info-value{margin-top:2px;font-size:15px;font-weight:700}
+  .signout-btn{margin-top:16px;background:transparent;border:1px solid var(--dp-red);color:var(--dp-red);border-radius:14px;padding:16px;font-weight:700;text-align:center;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+  .signout-btn svg{width:18px;height:18px}
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>CadetCore — Layout Preview</h1>
+  <p>Delhi Police cadet training app · red/blue theme · all 9 screens from the mock</p>
+</div>
+
+<div class="stage">
+
+<!-- 1. Sign In -->
+<div>
+  <div class="screen-label">1 · Sign In</div>
+  <div class="phone"><div class="phone-inner"><div class="notch"></div><div class="screen no-tabs">
+    <div class="signin-brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 4v6c0 5-3.5 9.4-8 10-4.5-.6-8-5-8-10V6l8-4z"/></svg>
+      </div>
+      <div class="brand-title">CadetCore</div>
+      <div class="brand-sub">Delhi Police · Official Training Portal</div>
+    </div>
+    <div class="auth-card">
+      <div class="h2">Welcome, Cadet</div>
+      <div class="p">Sign in to access your training material.</div>
+      <div class="field"><div class="label">EMAIL</div><div class="input">cadet@gov.in</div></div>
+      <div class="field"><div class="label">PASSWORD</div><div class="input">Enter password</div></div>
+      <div class="btn">Sign In</div>
+      <div class="foot-row">New to CadetCore? <span class="link">Create account</span></div>
+    </div>
+    <div style="text-align:center;color:var(--muted);font-size:13px;margin-top:20px">Bharatiya Nyaya Sanhita · BNSS · BSA</div>
+  </div></div></div>
+</div>
+
+<!-- 2. Create Account -->
+<div>
+  <div class="screen-label">2 · Create Account</div>
+  <div class="phone"><div class="phone-inner"><div class="notch"></div><div class="screen no-tabs">
+    <div class="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>Back</div>
+    <div class="h1">Create your Cadet ID</div>
+    <div class="p" style="margin-bottom:20px">Register to access training PDFs and the AI assistant.</div>
+    <div class="auth-card">
+      <div class="field"><div class="label">FULL NAME</div><div class="input">e.g., Aarav Sharma</div></div>
+      <div class="field"><div class="label">EMAIL</div><div class="input">cadet@gov.in</div></div>
+      <div class="field"><div class="label">PASSWORD</div><div class="input">At least 6 characters</div></div>
+      <div class="btn">Create Account</div>
+      <div class="foot-row">Already enrolled? <span class="link">Sign in</span></div>
+    </div>
+  </div></div></div>
+</div>
+
+<!-- 3. Home -->
+<div>
+  <div class="screen-label">3 · Home</div>
+  <div class="phone"><div class="phone-inner"><div class="notch"></div><div class="screen has-tabs">
+    <div class="hero">
+      <div class="chip"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 4v6c0 5-3.5 9.4-8 10-4.5-.6-8-5-8-10V6l8-4z"/></svg>Official Training</div>
+      <div class="h1">Welcome, Lavanya</div>
+      <div class="meta">9 manuals · 3 modules</div>
+    </div>
+    <div class="section-title">
+      <div class="h2">Law Modules</div>
+      <div class="sub">New Indian Criminal Codes, 2023</div>
+    </div>
+    <div class="stack" style="margin-top:14px">
+      <div class="card row module-card">
+        <div class="badge bns">BNS</div>
+        <div style="flex:1">
+          <div class="module-title">Bharatiya Nyaya Sanhita</div>
+          <div class="module-desc">New penal code replacing IP…</div>
+          <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="2"/><line x1="9" y1="8" x2="15" y2="8"/></svg>3 PDFs</div>
+        </div>
+        <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
+      </div>
+      <div class="card row module-card">
+        <div class="badge bnss">BNSS</div>
+        <div style="flex:1">
+          <div class="module-title">Bharatiya Nagarik Suraksha Sanhita</div>
+          <div class="module-desc">New procedural code replaci…</div>
+          <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="2"/><line x1="9" y1="8" x2="15" y2="8"/></svg>3 PDFs</div>
+        </div>
+        <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
+      </div>
+      <div class="card row module-card">
+        <div class="badge bsa">BSA</div>
+        <div style="flex:1">
+          <div class="module-title">Bharatiya Sakshya Adhiniyam</div>
+          <div class="module-desc">New evidence act replacing I…</div>
+          <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="2"/><line x1="9" y1="8" x2="15" y2="8"/></svg>3 PDFs</div>
+        </div>
+        <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
+      </div>
+    </div>
+    <div class="cta">
+      <div class="cta-spark"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg></div>
+      <div style="flex:1">
+        <div class="cta-title">Ask the AI Assistant</div>
+        <div class="cta-sub">Get answers on BNS, BNSS & BSA sections</div>
+      </div>
+      <div class="cta-arrow"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab active"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 12L12 3l9 9v9h-6v-6H9v6H3z"/></svg>Home</div>
+    <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16 4h4v16h-4z"/></svg>Library</div>
+    <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H8l-4 4V6z"/></svg>Assistant</div>
+    <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>Profile</div>
+  </div>
+  </div></div>
+</div>
+
+<!-- 4. Library -->
+<div>
+  <div class="screen-label">4 · Library</div>
+  <div class="phone"><div class="phone-inner"><div class="notch"></div><div class="screen has-tabs">
+    <div style="padding-top:8px">
+      <div class="h1">Library</div>
+      <div class="sub" style="margin-top:6px">Choose a module to view its training PDFs</div>
+    </div>
+    <div class="stack" style="margin-top:22px">
+      <div class="card row module-card">
+        <div class="badge bns">BNS</div>
+        <div style="flex:1">
+          <div class="module-title">Bharatiya Nyaya Sanhita</div>
+          <div class="module-desc">New penal code replacing IPC, 1860</div>
+          <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="2"/></svg>3 documents</div>
+        </div>
+        <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
+      </div>
+      <div class="card row module-card">
+        <div class="badge bnss">BNSS</div>
+        <div style="flex:1">
+          <div class="module-title">Bharatiya Nagarik Suraksha Sanhita</div>
+          <div class="module-desc">New procedural code replacing CrPC, 1973</div>
+          <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="2"/></svg>3 documents</div>
+        </div>
+        <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
+      </div>
+      <div class="card row module-card">
+        <div class="badge bsa">BSA</div>
+        <div style="flex:1">
+          <div class="module-title">Bharatiya Sakshya Adhiniyam</div>
+          <div class="module-desc">New evidence act replacing Indian Evidence Act, 1872</div>
+          <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="2"/></svg>3 documents</div>
+        </div>
+        <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
+      </div>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 12L12 3l9 9v9h-6v-6H9v6H3z"/></svg>Home</div>
+    <div class="tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16 4h4v16h-4z"/></svg>Library</div>
+    <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H8l-4 4V6z"/></svg>Assistant</div>
+    <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>Profile</div>
+  </div>
+  </div></div>
+</div>
+
+<!-- 5. Module Detail -->
+<div>
+  <div class="screen-label">5 · Module Detail (BNS)</div>
+  <div class="phone"><div class="phone-inner"><div class="notch"></div><div class="screen no-tabs">
+    <div class="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>Back</div>
+    <div class="chip-tag bns">BNS</div>
+    <div class="h1">Bharatiya Nyaya Sa…</div>
+    <div class="sub">Substantive criminal law · 2023</div>
+    <div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search documents…</span></div>
+    <div class="stack">
+      <div class="card row module-card">
+        <div class="doc-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h7l5 5v13a2 2 0 01-2 2H7a2 2 0 01-2-2V4a2 2 0 012-2z"/></svg></div>
+        <div style="flex:1">
+          <div class="doc-title">Bharatiya Nyaya Sanhita, 2023 — Full Act</div>
+          <div class="doc-sub">Official gazette copy</div>
+          <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>128 pages · 1.6 MB</div>
+        </div>
+        <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
+      </div>
+      <div class="card row module-card">
+        <div class="doc-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h7l5 5v13a2 2 0 01-2 2H7a2 2 0 01-2-2V4a2 2 0 012-2z"/></svg></div>
+        <div style="flex:1">
+          <div class="doc-title">BNS Overview & Section Mapping</div>
+          <div class="doc-sub">Quick reference for cadets</div>
+          <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>96 pages · 980 KB</div>
+        </div>
+        <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
+      </div>
+      <div class="card row module-card">
+        <div class="doc-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h7l5 5v13a2 2 0 01-2 2H7a2 2 0 01-2-2V4a2 2 0 012-2z"/></svg></div>
+        <div style="flex:1">
+          <div class="doc-title">Offences Against Body — Study Notes</div>
+          <div class="doc-sub">Chapter VI focussed reading</div>
+          <div class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>32 pages · 420 KB</div>
+        </div>
+        <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
+      </div>
+    </div>
+  </div></div></div>
+</div>
+
+<!-- 6. Assistant Empty / Typing -->
+<div>
+  <div class="screen-label">6 · Assistant (Typing)</div>
+  <div class="phone"><div class="phone-inner"><div class="notch"></div><div class="screen has-tabs" style="display:flex;flex-direction:column">
+    <div class="a-header">
+      <div style="flex:1">
+        <h2>Training Assistant</h2>
+        <div class="a-sub">Ask about BNS, BNSS, BSA</div>
+      </div>
+      <div class="new-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>New</div>
+    </div>
+    <div class="scope-row">
+      <div class="scope-chip active">BNS</div>
+      <div class="scope-chip">BNSS</div>
+      <div class="scope-chip">BSA</div>
+      <div class="scope-hint">Scoped to BNS</div>
+    </div>
+    <div style="flex:1">
+      <div class="bubble-row"><div class="bubble-user">Arrest procedure under BNSS</div></div>
+      <div class="typing"><div class="spinner"></div>Assistant is typing…</div>
+    </div>
+    <div class="input-bar">
+      <div class="input" style="color:var(--muted)">Ask about a section, procedure, or evidence…</div>
+      <div class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 12L12 3l9 9v9h-6v-6H9v6H3z"/></svg>Home</div>
+    <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16 4h4v16h-4z"/></svg>Library</div>
+    <div class="tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H8l-4 4V6z"/></svg>Assistant</div>
+    <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>Profile</div>
+  </div>
+  </div></div>
+</div>
+
+<!-- 7. Assistant Response -->
+<div>
+  <div class="screen-label">7 · Assistant (Response)</div>
+  <div class="phone"><div class="phone-inner"><div class="notch"></div><div class="screen has-tabs" style="display:flex;flex-direction:column">
+    <div class="a-header">
+      <div style="flex:1">
+        <h2>Training Assistant</h2>
+        <div class="a-sub">Ask about BNS, BNSS, BSA</div>
+      </div>
+      <div class="new-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>New</div>
+    </div>
+    <div class="scope-row">
+      <div class="scope-chip">BNS</div>
+      <div class="scope-chip active">BNSS</div>
+      <div class="scope-chip">BSA</div>
+    </div>
+    <div style="flex:1;overflow:auto">
+      <div class="bubble-row"><div class="bubble-user">Arrest procedure under BNSS</div></div>
+      <div class="bubble-row"><div class="bubble-ai">
+        <h4>Arrest Procedure Under BNSS</h4>
+        <h5>Key Provisions</h5>
+        <p style="margin:6px 0"><strong>Section 35 BNSS</strong> — Arrest by Police Officer Without Warrant</p>
+        <p style="margin:6px 0">Police can arrest without warrant for:</p>
+        <ul>
+          <li>Cognizable offences</li>
+          <li>Persons proclaimed as offenders</li>
+          <li>Persons possessing implements of housebreaking</li>
+          <li>Deserters, escapees, or those…</li>
+        </ul>
+      </div></div>
+    </div>
+    <div class="input-bar">
+      <div class="input" style="color:var(--muted)">Ask about a section, procedure, or evidence…</div>
+      <div class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 12L12 3l9 9v9h-6v-6H9v6H3z"/></svg>Home</div>
+    <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16 4h4v16h-4z"/></svg>Library</div>
+    <div class="tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H8l-4 4V6z"/></svg>Assistant</div>
+    <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>Profile</div>
+  </div>
+  </div></div>
+</div>
+
+<!-- 8. Profile -->
+<div>
+  <div class="screen-label">8 · Profile</div>
+  <div class="phone"><div class="phone-inner"><div class="notch"></div><div class="screen has-tabs">
+    <div class="profile-head">
+      <div class="avatar">L</div>
+      <div class="p-name">Lavanya</div>
+      <div class="rank-pill">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2 5 5 .5-3.5 3.5 1 5-4.5-2.5-4.5 2.5 1-5L5 7.5 10 7z"/></svg>
+        Cadet
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="info-row">
+        <div class="info-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 4v6c0 5-3.5 9.4-8 10-4.5-.6-8-5-8-10V6l8-4z"/></svg></div>
+        <div><div class="info-label">RANK</div><div class="info-value">Cadet</div></div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div>
+        <div><div class="info-label">EMAIL</div><div class="info-value">lavanyabangia2006@gmail.com</div></div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg></div>
+        <div><div class="info-label">ABOUT</div><div class="info-value">CadetCore v1.0</div></div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h7l5 5v13a2 2 0 01-2 2H7a2 2 0 01-2-2V4a2 2 0 012-2z"/></svg></div>
+        <div><div class="info-label">MODULES</div><div class="info-value">BNS · BNSS · BSA</div></div>
+      </div>
+    </div>
+    <div class="signout-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 17l5-5-5-5M15 12H3M13 21h6a2 2 0 002-2V5a2 2 0 00-2-2h-6"/></svg>
+      Sign out
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 12L12 3l9 9v9h-6v-6H9v6H3z"/></svg>Home</div>
+    <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16 4h4v16h-4z"/></svg>Library</div>
+    <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H8l-4 4V6z"/></svg>Assistant</div>
+    <div class="tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>Profile</div>
+  </div>
+  </div></div>
+</div>
+
+</div>
+
+</body>
+</html>
